@@ -1,0 +1,16 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*$py.class
+*.sqlite3
+db.sqlite3
+staticfiles/
+media/
+.env
+.venv/
+venv/
+
+# macOS / Editors
+.DS_Store
+.vscode/
+.idea/

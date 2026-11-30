@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account &middot; CS Workshop Portal{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+    <h1 style="margin-top: 0;">Register Participant Account</h1>
+    <p class="help-text" style="margin-bottom: 1.25rem;">
+        Create an account to reserve workshop seats, submit proposals, or coordinate departmental sessions. Upload a profile photo (JPG, PNG, or WEBP up to 2 MB).
+    </p>
+
+    {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom: 1.25rem;">
+            <div>{{ form.non_field_errors }}</div>
+        </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" data-validate="true">
+        {% csrf_token %}
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                    First Name <span class="required-star">*</span>
+                </label>
+                {{ form.first_name }}
+                {{ form.first_name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                    Last Name <span class="required-star">*</span>
+                </label>
+                {{ form.last_name }}
+                {{ form.last_name.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.username.id_for_label }}" class="form-label">
+                    Username <span class="required-star">*</span>
+                </label>
+                {{ form.username }}
+                {{ form.username.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}" class="form-label">
+                    Academic / Contact Email <span class="required-star">*</span>
+                </label>
+                {{ form.email }}
+                {{ form.email.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.department_role.id_for_label }}" class="form-label">
+                    Department Role
+                </label>
+                {{ form.department_role }}
+                {{ form.department_role.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.affiliation.id_for_label }}" class="form-label">
+                    Affiliation / Lab
+                </label>
+                {{ form.affiliation }}
+                {{ form.affiliation.errors }}
+            </div>
+
+            <div class="form-group full-width">
+                <label for="{{ form.profile_image.id_for_label }}" class="form-label">
+                    Profile Photo (JPG, PNG, WEBP &middot; max 2 MB)
+                </label>
+                {{ form.profile_image }}
+                <span class="help-text">{{ form.profile_image.help_text }}</span>
+                {{ form.profile_image.errors }}
+                <div class="preview-box">
+                    <img
+                        id="avatar-preview"
+                        alt="Selected profile preview"
+                        class="avatar-preview-img"
+                        hidden
+                    >
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}" class="form-label">
+                    Password <span class="required-star">*</span>
+                </label>
+                {{ form.password1 }}
+                {% if form.password1.help_text %}
+                    <span class="help-text">{{ form.password1.help_text|safe }}</span>
+                {% endif %}
+                {{ form.password1.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}" class="form-label">
+                    Confirm Password <span class="required-star">*</span>
+                </label>
+                {{ form.password2 }}
+                {{ form.password2.errors }}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{% url 'accounts:login' %}" class="btn btn-secondary">Already have an account? Login</a>
+            <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

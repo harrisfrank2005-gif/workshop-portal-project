@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Workshop Catalog &middot; CS Workshop Portal{% endblock %}
+
+{% block content %}
+<section class="hero-panel">
+    <div class="hero-top">
+        <div>
+            <h1 class="hero-title">Departmental Workshops, Colloquia &amp; Seminars</h1>
+            <p class="hero-subtitle">
+                Centralized schedule, verified speaker roster, seat capacity tracking, and participant proposal intake for the Postgraduate Computer Science Department.
+            </p>
+        </div>
+        <div class="hero-actions">
+            <a href="{% url 'workshops:proposal_create' %}" class="btn btn-outline-light">
+                Propose a Session
+            </a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'workshops:create' %}" class="btn btn-accent">
+                    + Schedule Workshop
+                </a>
+            {% else %}
+                <a href="{% url 'accounts:signup' %}" class="btn btn-primary">
+                    Register Participant
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.total_workshops }}</div>
+            <div class="stat-label">Catalog Sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.upcoming_count }}</div>
+            <div class="stat-label">Upcoming Sessions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.open_seats }}</div>
+            <div class="stat-label">Open Seats Remaining</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value">{{ stats.pending_proposals }}</div>
+            <div class="stat-label">Proposals Awaiting Review</div>
+        </div>
+    </div>
+</section>
+
+<section class="filter-panel">
+    <form method="get" action="{% url 'workshops:list' %}" class="filter-form">
+        <div class="form-group">
+            <label for="id_q" class="form-label">Search Workshops or Speakers</label>
+            <input
+                type="search"
+                id="id_q"
+                name="q"
+                value="{{ query }}"
+                placeholder="Search title, speaker, venue, or topic..."
+                class="form-input"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="id_category" class="form-label">Series Type</label>
+            <select id="id_category" name="category" class="form-input">
+                <option value="">All Series</option>
+                {% for val, label in category_choices %}
+                    <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="id_timeframe" class="form-label">Schedule Window</label>
+            <select id="id_timeframe" name="timeframe" class="form-input">
+                <option value="all" {% if selected_timeframe == 'all' %}selected{% endif %}>All Dates</option>
+                <option value="upcoming" {% if selected_timeframe == 'upcoming' %}selected{% endif %}>Upcoming Only</option>
+                <option value="past" {% if selected_timeframe == 'past' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Apply Filter</button>
+        </div>
+    </form>
+</section>
+
+{% if page_notice %}
+    <div class="alert alert-warning" style="margin-bottom: 1rem;">
+        <span>{{ page_notice }}</span>
+    </div>
+{% endif %}
+
+{% if page_obj.object_list %}
+    <section class="workshop-grid" aria-label="Workshop listings">
+        {% for workshop in page_obj %}
+            <article class="card workshop-card">
+                <div class="card-header-row">
+                    <div>
+                        <div class="badge-row">
+                            <span class="badge badge-muted">{{ workshop.get_category_display }}</span>
+                            <span class="badge {{ workshop.schedule_badge.1 }}">
+                                {{ workshop.schedule_badge.0 }}
+                            </span>
+                            <span class="badge {{ workshop.capacity_badge.1 }}">
+                                {{ workshop.capacity_badge.0 }}
+                            </span>
+                        </div>
+                        <h2 class="workshop-title">
+                            <a href="{% url 'workshops:detail' workshop.pk %}">{{ workshop.title }}</a>
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="meta-row">
+                    <span><strong>Speaker:</strong> {{ workshop.speaker_name }}{% if workshop.speaker_affiliation %} ({{ workshop.speaker_affiliation }}){% endif %}</span>
+                    <span><strong>Date:</strong> {{ workshop.session_date|date:"D, M j, Y" }}</span>
+                    <span><strong>Time:</strong> {{ workshop.start_time|time:"H:i" }}–{{ workshop.end_time|time:"H:i" }} ({{ workshop.duration_minutes }} min)</span>
+                    <span><strong>Venue:</strong> {{ workshop.venue }}</span>
+                </div>
+
+                <p class="card-excerpt">{{ workshop.description|truncatewords:32 }}</p>
+
+                <div class="card-footer-row">
+                    <span class="help-text">
+                        Capacity: <strong>{{ workshop.registered_seats }}/{{ workshop.seat_limit }}</strong> seats reserved
+                    </span>
+                    <div class="card-actions">
+                        <a href="{% url 'workshops:detail' workshop.pk %}" class="btn btn-secondary btn-sm">
+                            View Details
+                        </a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'workshops:update' workshop.pk %}" class="btn btn-secondary btn-sm">
+                                Edit
+                            </a>
+                            <a href="{% url 'workshops:delete' workshop.pk %}" class="btn btn-danger btn-sm">
+                                Delete
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+
+    {% include "includes/pagination.html" %}
+{% else %}
+    <div class="empty-state">
+        <h2>No matching workshops found</h2>
+        <p class="help-text">Try adjusting your search filters or schedule a new workshop session.</p>
+        {% if user.is_authenticated %}
+            <a href="{% url 'workshops:create' %}" class="btn btn-primary">+ Schedule Workshop</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

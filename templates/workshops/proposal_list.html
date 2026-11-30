@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Workshop Proposals &middot; CS Workshop Portal{% endblock %}
+
+{% block content %}
+<div class="card-header-row" style="margin-bottom: 1.25rem;">
+    <div>
+        <h1 style="margin: 0 0 0.25rem;">Submitted Workshop Proposals</h1>
+        <p class="help-text" style="margin: 0;">
+            Proposals submitted by postgraduate scholars, faculty, and prospective participants.
+        </p>
+    </div>
+    <a href="{% url 'workshops:proposal_create' %}" class="btn btn-primary">
+        + Submit New Proposal
+    </a>
+</div>
+
+{% if page_notice %}
+    <div class="alert alert-warning" style="margin-bottom: 1rem;">
+        <span>{{ page_notice }}</span>
+    </div>
+{% endif %}
+
+{% if page_obj.object_list %}
+    <section class="workshop-grid">
+        {% for proposal in page_obj %}
+            <article class="card">
+                <div class="card-header-row">
+                    <div>
+                        <div class="badge-row">
+                            <span class="badge badge-muted">{{ proposal.get_category_display }}</span>
+                            <span class="badge {{ proposal.status_badge_class }}">
+                                {{ proposal.get_status_display }}
+                            </span>
+                        </div>
+                        <h2 class="workshop-title">{{ proposal.title }}</h2>
+                    </div>
+                </div>
+
+                <div class="meta-row">
+                    <span><strong>Proposed Speaker:</strong> {{ proposal.proposed_speaker }}</span>
+                    <span><strong>Submitted By:</strong> {{ proposal.proposer_name }} ({{ proposal.proposer_email }})</span>
+                    <span><strong>Preferred Date:</strong> {{ proposal.preferred_date|date:"M j, Y" }}</span>
+                    <span><strong>Duration:</strong> {{ proposal.duration_minutes }} min</span>
+                    <span><strong>Expected Seats:</strong> {{ proposal.expected_seats }}</span>
+                </div>
+
+                <p class="card-excerpt">{{ proposal.abstract }}</p>
+
+                {% if user.is_authenticated %}
+                    <div class="card-footer-row">
+                        <span class="help-text">Coordinator review actions</span>
+                        <div class="card-actions">
+                            <a
+                                href="{% url 'workshops:create' %}?from_proposal={{ proposal.pk }}"
+                                class="btn btn-primary btn-sm"
+                            >
+                                Schedule as Workshop
+                            </a>
+                            {% if proposal.status != 'approved' %}
+                                <form
+                                    action="{% url 'workshops:proposal_status' proposal.pk 'approved' %}"
+                                    method="post"
+                                    class="inline-form"
+                                >
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-accent btn-sm">Approve</button>
+                                </form>
+                            {% endif %}
+                            {% if proposal.status != 'declined' %}
+                                <form
+                                    action="{% url 'workshops:proposal_status' proposal.pk 'declined' %}"
+                                    method="post"
+                                    class="inline-form"
+                                >
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">Decline</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </section>
+
+    {% include "includes/pagination.html" %}
+{% else %}
+    <div class="empty-state">
+        <h2>No proposals submitted yet</h2>
+        <p class="help-text">Propose a hands-on lab, research talk, or seminar topic for the department.</p>
+        <a href="{% url 'workshops:proposal_create' %}" class="btn btn-primary">Submit Proposal</a>
+    </div>
+{% endif %}
+{% endblock %}
